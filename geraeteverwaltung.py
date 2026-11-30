@@ -2,7 +2,7 @@ import streamlit as st
 
 def update_name_tab_geraete():
     st.session_state.name = st.session_state.ti_tab_geraete_name
-    st.session_state.ti_tab2_name = st.session_state.ti_tab_geraete_name
+    #st.session_state.ti_tab2_name = st.session_state.ti_tab_geraete_name
 
 def run():
     st.title("Geräteverwaltung")
