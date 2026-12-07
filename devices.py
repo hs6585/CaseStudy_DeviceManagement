@@ -1,12 +1,14 @@
-import os
-
-from tinydb import TinyDB, Query
-from serializer import serializer
+# Ich brauche Query für die Suche in TinyDB und meinen DatabaseConnector-Singleton,
+# damit ich den Dateipfad und Serializer nicht mehr hier wiederholen muss.
+from tinydb import Query
+from database import DatabaseConnector
 
 
 class Device():
-    # Class variable that is shared between all instances of the class
-    db_connector = TinyDB(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'database.json'), storage=serializer).table('devices')
+    # Klassenattribut, das sich alle Device-Objekte teilen:
+    # Ich hole mir die Tabelle 'devices' zentral über meinen DatabaseConnector-Singleton,
+    # statt hier selbst ein eigenes TinyDB-Objekt mit Pfad anzulegen.
+    db_connector = DatabaseConnector().get_table('devices')
 
     # Constructor
     def __init__(self, device_name : str, managed_by_user_id : str):
