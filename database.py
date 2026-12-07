@@ -7,6 +7,8 @@ from serializer import serializer
 class DatabaseConnector:
     """Zentrale Datenbank-Klasse nach dem Singleton-Pattern.
 
+    -->Wie es in Vorlesung am 07.12.2026 behandelt wurde
+
     Ich stelle damit sicher, dass in meiner gesamten Anwendung nur eine einzige
     Datenbankverbindung auf die Datei 'database.json' existiert. Pfad und
     Serializer sind so nur noch an dieser einen Stelle definiert.
