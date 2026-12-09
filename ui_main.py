@@ -7,7 +7,7 @@ from devices import Device
 from maintenance import MaintenancePlan
 from maintenance_service import MaintenanceService
 from reservation_service import ReservationService
-from reservations import Reservation
+from reservations import Reservation, WaitingQueue
 from users import User
 
 
@@ -208,6 +208,16 @@ def render_devices_section() -> None:
             if cancelled:
                 switch_view(ViewMode.LIST)
             if deleted:
+                # Zugehörige Reservierungen, Warteschlange und Wartungsplan mit entfernen,
+                # damit keine verwaisten Einträge in der Datenbank zurückbleiben.
+                for res in Reservation.find_all_by_attribute(
+                    "device_id", device.device_name
+                ):
+                    res.delete()
+                queue = WaitingQueue.find_by_attribute("device_id", device.device_name)
+                if queue is not None:
+                    queue.delete()
+                MaintenanceService.delete_plan(device.device_name)
                 device.delete()
                 switch_view(ViewMode.LIST)
             if submitted:
@@ -485,7 +495,7 @@ def render_maintenance_section() -> None:
                         for (year, quarter), amount in costs.items()
                     ]
                 )
-                st.dataframe(df, use_container_width=True, hide_index=True)
+                st.dataframe(df, width="stretch", hide_index=True)
         except ValueError as err:
             st.error(str(err))
 
