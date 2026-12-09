@@ -62,6 +62,13 @@ def init_state() -> None:
         st.session_state.conflict_context = None
 
 
+def on_section_change() -> None:
+    """Setzt die Ansicht beim Bereichswechsel direkt vor dem Durchlauf zurück."""
+    st.session_state.view_mode = ViewMode.LIST.value
+    st.session_state.selected_item_id = None
+    st.session_state.conflict_context = None
+
+
 def switch_view(mode: ViewMode, item_id: str | None = None) -> None:
     """Wechselt den Zustand der State Machine und setzt optional die ausgewählte ID."""
     st.session_state.view_mode = mode.value
@@ -572,19 +579,12 @@ def main() -> None:
 
     st.sidebar.title("Navigation")
     section_values = [s.value for s in Section]
-    selected_section = st.sidebar.radio(
+    st.sidebar.radio(
         "Bereich wählen",
         options=section_values,
-        index=section_values.index(st.session_state.active_section),
+        key="active_section",
+        on_change=on_section_change,
     )
-
-    # Bei Bereichswechsel in der Sidebar automatisch auf die Listenansicht zurücksetzen
-    if selected_section != st.session_state.active_section:
-        st.session_state.active_section = selected_section
-        st.session_state.view_mode = ViewMode.LIST.value
-        st.session_state.selected_item_id = None
-        st.session_state.conflict_context = None
-        st.rerun()
 
     if st.session_state.active_section == Section.DEVICES:
         render_devices_section()
